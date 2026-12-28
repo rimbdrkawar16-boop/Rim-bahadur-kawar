@@ -46,7 +46,7 @@ export const GallerySection: React.FC = () => {
         <Reveal className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 pb-12 border-b border-black/10 dark:border-white/10">
           <div>
             <p className="font-mono text-[12px] text-[#737373] dark:text-[#8F8F8F] mb-3">
-              04 · Visual Archive
+              05 · Visual Archive
             </p>
             <h2 className="font-serif text-[clamp(2.2rem,4vw,3.4rem)] leading-[1.06] font-medium tracking-[-0.02em] text-[#0A0A0A] dark:text-[#F5F5F5]">
               My Gallery

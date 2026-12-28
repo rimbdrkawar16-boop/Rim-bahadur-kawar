@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, Download, Moon, Sun } from 'lucide-react';
-import { HERO_HIGHLIGHTS, PROFILE } from '../data/portfolioData';
+import { ArrowDown, Download, Moon, Sun } from 'lucide-react';
+import { PROFILE } from '../data/portfolioData';
 import { ThemeMode } from '../hooks/useTheme';
 import { ArchitecturalImage } from './ArchitecturalImage';
 
@@ -10,209 +10,196 @@ interface HeroSectionProps {
   onDownloadCv: () => void;
 }
 
+/**
+ * Dramatic high-contrast monochrome Hero matching the reference composition:
+ * - Obsidian black fading smoothly into soft silver mist at bottom
+ * - Large black-and-white portrait anchored on the left
+ * - Monumental stacked editorial name overlapping subtly across portrait edge
+ * - Tall pill-shaped outlined down-arrow scroll button on the right
+ */
 export const HeroSection: React.FC<HeroSectionProps> = ({
   theme,
   onToggleTheme,
   onDownloadCv,
 }) => {
-  const roles = PROFILE.typingRoles;
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [displayed, setDisplayed] = useState(roles[0]);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [parallaxY, setParallaxY] = useState(0);
 
   useEffect(() => {
-    // Respect reduced motion: stay on first role
     if (
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      typeof window === 'undefined' ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     ) {
       return;
     }
 
-    const currentRole = roles[roleIndex];
-    let delay = isDeleting ? 42 : 78;
+    let rafId = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        setParallaxY(Math.min(window.scrollY, 700));
+      });
+    };
 
-    if (!isDeleting && displayed === currentRole) {
-      delay = 1900;
-    } else if (isDeleting && displayed === '') {
-      delay = 360;
-    }
-
-    const timer = window.setTimeout(() => {
-      if (!isDeleting && displayed === currentRole) {
-        setIsDeleting(true);
-      } else if (isDeleting && displayed === '') {
-        setIsDeleting(false);
-        setRoleIndex((prev) => (prev + 1) % roles.length);
-      } else if (isDeleting) {
-        setDisplayed(currentRole.slice(0, displayed.length - 1));
-      } else {
-        setDisplayed(currentRole.slice(0, displayed.length + 1));
-      }
-    }, delay);
-
-    return () => window.clearTimeout(timer);
-  }, [displayed, isDeleting, roleIndex, roles]);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
 
   return (
     <section
       id="home"
-      className="relative pt-24 md:pt-28 pb-12 md:pb-16 arch-grid-bg border-b border-black/10 dark:border-white/10 overflow-hidden"
+      className="relative min-h-[100svh] flex flex-col justify-between bg-[#050505] text-[#F5F5F5] overflow-hidden"
     >
-      {/* Subtle monochrome vignette */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FAFAFA]/40 via-transparent to-[#FAFAFA] dark:from-[#080808]/40 dark:via-transparent dark:to-[#080808]" />
+      {/* Dramatic obsidian-to-silver gradient backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 24% 34%, rgba(255,255,255,0.11) 0%, rgba(10,10,10,0) 46%), linear-gradient(180deg, #050505 0%, #080808 42%, #1E1E1E 68%, #8F8F8F 86%, #DCDCDC 100%)',
+        }}
+      />
 
-      <div className="relative max-w-[1380px] mx-auto px-5 sm:px-8">
-        {/* Split-screen Hero */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-          {/* Left Typographic Column */}
-          <div className="lg:col-span-7 flex flex-col justify-between py-2 lg:py-6">
-            <div>
-              {/* Quiet metadata line + theme toggle (kept out of top bar contract) */}
-              <div className="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-black/10 dark:border-white/10">
-                <div className="flex items-center gap-2.5 text-[12px] text-[#525252] dark:text-[#A3A3A3]">
-                  <span className="font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
-                    {PROFILE.name}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>{PROFILE.location}</span>
-                </div>
+      {/* Subtle architectural line grid texture */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.038]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.5) 1px, transparent 1px)',
+          backgroundSize: '72px 72px',
+        }}
+      />
 
-                <button
-                  type="button"
-                  onClick={onToggleTheme}
-                  aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 text-[12px] font-medium border border-black/15 dark:border-white/15 text-[#262626] dark:text-[#D4D4D4] hover:border-black/40 dark:hover:border-white/40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {theme === 'dark' ? (
-                    <>
-                      <Sun className="w-3.5 h-3.5" strokeWidth={1.6} />
-                      <span>Light Mode</span>
-                    </>
-                  ) : (
-                    <>
-                      <Moon className="w-3.5 h-3.5" strokeWidth={1.6} />
-                      <span>Dark Mode</span>
-                    </>
-                  )}
-                </button>
+      {/* Main Hero Stage */}
+      <div className="relative flex-1 w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-20 sm:pt-24 lg:pt-28 pb-6 sm:pb-8 lg:pb-10 flex items-center">
+        <div className="relative w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-6 sm:gap-8 lg:gap-0">
+          {/* Left Dramatic Monochrome Portrait */}
+          <div className="lg:col-span-5 relative flex justify-center lg:justify-start hero-enter">
+            <div
+              className="group relative w-[68%] max-w-[258px] sm:w-[58%] sm:max-w-[330px] md:max-w-[370px] lg:w-full lg:max-w-[460px] xl:max-w-[500px] aspect-[4/5] lg:aspect-[3/4] overflow-hidden bg-[#0E0E0E] ring-1 ring-white/12 shadow-[0_28px_80px_rgba(0,0,0,0.6)] will-change-transform"
+              style={{
+                transform: `translate3d(0, ${parallaxY * 0.075}px, 0)`,
+              }}
+            >
+              <div className="w-full h-full hero-image-settle">
+                <ArchitecturalImage
+                  src={PROFILE.heroPortrait}
+                  alt={`Black and white portrait of ${PROFILE.name}`}
+                  titleFallback={PROFILE.name}
+                  priority
+                  objectPosition="object-[50%_15%]"
+                  className="contrast-[1.16] brightness-[0.95]"
+                />
               </div>
+              {/* Soft directional vignettes blending portrait seamlessly into obsidian stage */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/35 via-transparent to-black/68" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/22" />
+            </div>
+          </div>
 
-              {/* Prominent Name + Main Headline */}
-              <div className="mt-10 md:mt-14">
-                <p className="font-serif italic text-xl sm:text-2xl text-[#525252] dark:text-[#B3B3B3] mb-3">
-                  {PROFILE.name}
-                </p>
-
-                <h1 className="font-serif text-[clamp(2.85rem,5.8vw,5.25rem)] leading-[0.98] tracking-[-0.025em] font-medium text-[#0A0A0A] dark:text-[#F7F7F7] max-w-2xl">
-                  {PROFILE.headline}
-                </h1>
-
-                {/* Animated Typing Role */}
-                <div className="mt-6 flex items-center gap-3 min-h-[2rem]">
-                  <span className="font-mono text-[13px] sm:text-[14px] tracking-[0.04em] text-[#262626] dark:text-[#E5E5E5]">
-                    {displayed}
-                    <span
-                      aria-hidden="true"
-                      className="typing-cursor inline-block w-[1.5px] h-[1.05em] ml-1 align-middle bg-current"
-                    />
-                  </span>
-                </div>
-
-                <p className="mt-6 text-[15px] sm:text-[16px] leading-[1.7] text-[#525252] dark:text-[#A8A8A8] max-w-[54ch]">
-                  {PROFILE.intro}
-                </p>
-              </div>
+          {/* Center Monumental Stacked Name overlapping portrait edge */}
+          <div className="lg:col-span-5 relative z-10 lg:-ml-16 xl:-ml-24 text-center lg:text-left">
+            {/* Refined Editorial Eyebrow */}
+            <div className="hero-enter hero-enter-delay-1 flex items-center justify-center lg:justify-start gap-3 mb-3 sm:mb-4">
+              <span
+                aria-hidden="true"
+                className="hidden lg:inline-block w-8 h-px bg-white/45 hero-line-draw"
+              />
+              <p className="font-mono text-[10.5px] sm:text-[11.5px] tracking-[0.22em] text-white/75 uppercase">
+                {PROFILE.role} · {PROFILE.location}
+              </p>
             </div>
 
-            {/* Action Buttons */}
-            <div className="mt-10 md:mt-12 pt-8 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center gap-3 sm:gap-4">
-              <a
-                href="#skills"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-[13px] font-medium tracking-[0.03em] bg-[#0A0A0A] text-[#FAFAFA] dark:bg-[#F5F5F5] dark:text-[#080808] hover:opacity-85 transition-opacity whitespace-nowrap shrink-0"
-              >
-                <span>Explore My Skills</span>
-                <ArrowDownRight className="w-4 h-4" strokeWidth={1.7} />
-              </a>
+            {/* Monumental Stacked Serif Headline */}
+            <h1 className="hero-enter hero-enter-delay-1 font-serif font-medium text-[#FFFFFF] text-[clamp(3.15rem,11.5vw,4.4rem)] sm:text-[clamp(4rem,8.4vw,5.4rem)] lg:text-[clamp(4.8rem,7.2vw,7.6rem)] leading-[0.86] tracking-[-0.03em] drop-shadow-[0_12px_32px_rgba(0,0,0,0.5)]">
+              <span className="block">Rim Bdr</span>
+              <span className="block">Kawar</span>
+            </h1>
 
+            {/* Clear Two-Tier Supporting Hierarchy */}
+            <div className="hero-enter hero-enter-delay-2 mt-4 sm:mt-6 max-w-md mx-auto lg:mx-0 space-y-1.5">
+              <p className="font-serif italic text-[20px] sm:text-[22px] lg:text-[24px] leading-[1.2] text-white/95 tracking-[-0.01em]">
+                {PROFILE.headline}
+              </p>
+              <p className="text-[12.5px] sm:text-[13.5px] lg:text-[14px] leading-[1.6] tracking-[0.02em] text-white/75">
+                {PROFILE.subheadline}
+              </p>
+            </div>
+
+            {/* Consistent Uniform-Height Primary Actions */}
+            <div className="hero-enter hero-enter-delay-3 mt-6 sm:mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
+              <a
+                href="#work"
+                className="group inline-flex items-center justify-center h-11 px-6 bg-[#FFFFFF] text-[#080808] text-[12px] font-semibold tracking-[0.06em] uppercase hover:bg-white/90 active:scale-[0.985] transition-all duration-200 whitespace-nowrap shrink-0"
+              >
+                <span>Explore My Work</span>
+              </a>
               <a
                 href="#contact"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-[13px] font-medium tracking-[0.03em] border border-black/25 dark:border-white/25 text-[#0A0A0A] dark:text-[#F5F5F5] hover:bg-black/5 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center h-11 px-6 border border-white/45 text-[#FFFFFF] text-[12px] font-medium tracking-[0.06em] uppercase hover:bg-white/10 hover:border-white/75 active:scale-[0.985] transition-all duration-200 whitespace-nowrap shrink-0"
               >
                 <span>Contact Me</span>
-                <ArrowUpRight className="w-4 h-4" strokeWidth={1.7} />
               </a>
-
               <button
                 type="button"
                 onClick={onDownloadCv}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 text-[13px] font-medium text-[#525252] dark:text-[#B5B5B5] hover:text-[#0A0A0A] dark:hover:text-[#FFFFFF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 h-11 px-4 border border-white/25 text-white/85 text-[12px] font-medium tracking-[0.06em] uppercase hover:border-white/60 hover:text-white hover:bg-white/5 active:scale-[0.985] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Download className="w-4 h-4" strokeWidth={1.6} />
-                <span>Download CV</span>
+                <Download className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>CV</span>
               </button>
             </div>
           </div>
 
-          {/* Right Large Editorial Portrait Column */}
-          <div className="lg:col-span-5 flex flex-col">
-            <div className="group relative w-full h-[460px] sm:h-[540px] lg:h-full lg:min-h-[620px] overflow-hidden bg-[#141414] border border-black/10 dark:border-white/12">
-              <ArchitecturalImage
-                src={PROFILE.heroPortrait}
-                alt={`Black and white portrait of ${PROFILE.name}, ${PROFILE.role}`}
-                titleFallback={PROFILE.name}
-                priority
-                objectPosition="object-[50%_15%]"
+          {/* Right Iconic Tall Pill Outlined Down-Arrow Scroll Button */}
+          <div className="lg:col-span-2 flex justify-center lg:justify-end hero-enter hero-enter-delay-3 pt-1 lg:pt-0">
+            <a
+              href="#about"
+              aria-label="Scroll to About Me section"
+              className="group inline-flex items-center justify-center w-[48px] h-[64px] sm:w-[60px] sm:h-[112px] lg:w-[82px] lg:h-[224px] rounded-full border-[1.25px] border-white/70 text-white hover:bg-white hover:text-[#080808] hover:border-white transition-all duration-300"
+            >
+              <ArrowDown
+                className="w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 hero-arrow-float group-hover:animate-none transition-transform duration-300 group-hover:translate-y-2"
+                strokeWidth={1.3}
               />
-              {/* Subtle measured scrim at bottom edge for clean caption */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 flex items-end justify-between text-[#F5F5F5]">
-                <div>
-                  <p className="font-serif text-lg leading-tight">{PROFILE.name}</p>
-                  <p className="text-[12px] text-white/75 mt-0.5">{PROFILE.role}</p>
-                </div>
-                <span className="font-mono text-[11px] text-white/70 tabular-nums">
-                  Portfolio · 2026
-                </span>
-              </div>
-            </div>
+            </a>
           </div>
-        </div>
-
-        {/* Full-width 4-Column Summary Row below Hero split */}
-        <div className="mt-12 md:mt-16 pt-8 border-t border-black/10 dark:border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-          {HERO_HIGHLIGHTS.map((item) => (
-            <div key={item.label} className="space-y-1.5">
-              <p className="text-[12px] text-[#737373] dark:text-[#8F8F8F]">{item.label}</p>
-              <p className="text-[15px] font-medium text-[#0A0A0A] dark:text-[#F5F5F5] tabular-nums">
-                {item.value}
-              </p>
-            </div>
-          ))}
         </div>
       </div>
 
-      {/* Subtle Editorial Marquee Divider */}
-      <div className="relative mt-14 md:mt-16 pt-5 border-t border-black/8 dark:border-white/8 overflow-hidden">
-        <div className="marquee-track text-[12px] font-mono tracking-[0.14em] text-[#737373] dark:text-[#787878] select-none">
-          {Array.from({ length: 2 }).map((_, dup) => (
-            <div key={dup} className="flex items-center gap-10 pr-10">
-              <span>AutoCAD Drafting</span>
-              <span aria-hidden="true">·</span>
-              <span>ETABS Structural Analysis</span>
-              <span aria-hidden="true">·</span>
-              <span>Structural Design</span>
-              <span aria-hidden="true">·</span>
-              <span>Technical Drawing</span>
-              <span aria-hidden="true">·</span>
-              <span>Project Planning</span>
-              <span aria-hidden="true">·</span>
-              <span>Civil Engineering</span>
-              <span aria-hidden="true">·</span>
-            </div>
-          ))}
+      {/* Subtle Bottom Utility Bar resting cleanly over the silver mist */}
+      <div className="relative w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pb-5 sm:pb-6 pt-3 sm:pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] sm:text-[12px] text-[#0D0D0D]">
+        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2.5 gap-y-1 font-medium tracking-[0.04em]">
+          <span>AutoCAD</span>
+          <span aria-hidden="true" className="opacity-45">·</span>
+          <span>ETABS</span>
+          <span aria-hidden="true" className="opacity-45">·</span>
+          <span>Structural Design</span>
+          <span aria-hidden="true" className="opacity-45">·</span>
+          <span>AI Learning</span>
         </div>
+
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full bg-[#0A0A0A] text-[#FFFFFF] text-[11.5px] font-medium tracking-[0.02em] hover:opacity-85 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          {theme === 'dark' ? (
+            <>
+              <Sun className="w-3.5 h-3.5" />
+              <span>Light Mode</span>
+            </>
+          ) : (
+            <>
+              <Moon className="w-3.5 h-3.5" />
+              <span>Dark Mode</span>
+            </>
+          )}
+        </button>
       </div>
     </section>
   );

@@ -20,6 +20,22 @@ export interface ServiceItem {
   turnaround: string;
 }
 
+export type ShowcaseCategory = 'All' | 'Drafting' | 'Structural' | 'Documentation';
+
+export interface ShowcaseItem {
+  id: string;
+  index: string;
+  title: string;
+  category: Exclude<ShowcaseCategory, 'All'>;
+  status: string;
+  summary: string;
+  details: string;
+  topics: string[];
+  tools: string[];
+  image: string;
+  cropBorder?: boolean;
+}
+
 export interface GalleryItem {
   id: string;
   plate: string;
@@ -48,9 +64,10 @@ export interface EducationItem {
  */
 export const PROFILE = {
   name: 'Rim Bdr Kawar',
-  shortMark: 'Rim Bdr Kawar',
+  shortMark: 'RK',
   role: 'Civil Engineering Student',
   headline: 'Building Ideas Into Reality.',
+  subheadline: 'Aspiring Civil Engineer | Creative Thinker | Future Innovator.',
   typingRoles: [
     'Civil Engineering Student',
     'Future Engineer',
@@ -62,7 +79,8 @@ export const PROFILE = {
   birthDate: 'November 16, 2001',
   location: 'Srinagar, Salyan, Nepal',
   availability: 'Open to internships, CAD commissions & collaborations',
-  heroPortrait: '/assets/aistudio/file_000000007d7c92a79aa85b0aaece036e_258f5caf.png',
+  heroPortrait: '/assets/aistudio/file_00000000fee891fa928ade0e2008d89b_2f95dbe6.png',
+  aboutPortrait: '/assets/aistudio/file_000000007d7c92a79aa85b0aaece036e_258f5caf.png',
   studioImage: '/src/assets/images/about_studio_drafting_1798456739995.jpg',
   digitalSolutionUrl: 'https://digitalsolutionnepal.com',
   intro:
@@ -219,6 +237,68 @@ export const SKILLS: SkillItem[] = [
   },
 ];
 
+export const ACADEMIC_SHOWCASE: ShowcaseItem[] = [
+  {
+    id: 'study-cad-drafting',
+    index: '01',
+    title: '2D Architectural & CAD Drafting',
+    category: 'Drafting',
+    status: 'In Progress',
+    summary:
+      'Academic practice developing clean layered floor plans, orthographic projections, and clear dimensioning standards.',
+    details:
+      'Focused on building disciplined habits in AutoCAD—organizing layers, setting proper line weights, and producing neat readable drawings for future real-world building projects.',
+    topics: [
+      'Layer naming & pen weight hierarchy',
+      'Floor plan & elevation coordination',
+      'Dimensioning & title block standards',
+      'PDF plotting & scale calibration',
+    ],
+    tools: ['AutoCAD', 'Technical Drawing'],
+    image: '/src/assets/images/about_studio_drafting_1798456739995.jpg',
+  },
+  {
+    id: 'study-etabs-framing',
+    index: '02',
+    title: 'ETABS Structural Frame Study',
+    category: 'Structural',
+    status: 'In Progress',
+    summary:
+      'Coursework exploration of 3D reinforced concrete frames, load paths, and fundamental structural behavior.',
+    details:
+      'Learning to model beam-column-slab systems in ETABS, apply gravity and lateral load combinations, and interpret shear force and bending moment outputs as part of ongoing B.E. Civil studies.',
+    topics: [
+      'Grid & story level definition',
+      'Material & section properties',
+      'Dead, live & lateral load cases',
+      'Reading frame force diagrams',
+    ],
+    tools: ['ETABS', 'Structural Design'],
+    image: '/src/assets/images/project_structural_pavilion_1798456742321.jpg',
+    cropBorder: true,
+  },
+  {
+    id: 'study-site-documentation',
+    index: '03',
+    title: 'Planning & Engineering Documentation',
+    category: 'Documentation',
+    status: 'In Progress',
+    summary:
+      'Structured study of quantity estimation sheets, organized technical reports, and AI-assisted research workflows.',
+    details:
+      'Combining Microsoft Office tools with practical AI learning from Digital Solution Nepal to organize academic reports, material takeoff tables, and clear presentation materials.',
+    topics: [
+      'Basic Excel quantity estimation',
+      'Technical report formatting',
+      'Academic presentation decks',
+      'Practical AI study workflows',
+    ],
+    tools: ['Microsoft Office', 'Project Planning', 'AI Tools'],
+    image: '/src/assets/images/project_urban_masterplan_1798456742894.jpg',
+    cropBorder: true,
+  },
+];
+
 export const SERVICES: ServiceItem[] = [
   {
     index: '01',
@@ -273,35 +353,26 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     plate: '01',
     title: 'Rim Bdr Kawar',
     category: 'Personal Portrait',
-    medium: 'Portrait · Monochrome',
+    medium: 'Black Shirt · Monochrome',
     year: '2026',
     caption: 'Civil Engineering Student from Srinagar, Salyan, Nepal.',
-    image: '/assets/aistudio/file_000000007d7c92a79aa85b0aaece036e_258f5caf.png',
+    image: '/assets/aistudio/file_00000000fee891fa928ade0e2008d89b_2f95dbe6.png',
     objectPosition: 'object-[50%_15%]',
   },
   {
     id: 'gal-2',
     plate: '02',
-    title: 'Drafting Table Inspiration',
-    category: 'Reference Study',
-    medium: 'Editorial Photo · Monochrome',
+    title: 'Maroon Shirt Portrait',
+    category: 'Personal Portrait',
+    medium: 'Outdoor Portrait · Monochrome',
     year: '2026',
-    caption: 'Classic engineering desk tools, rolled plans, and concrete block study for visual inspiration.',
-    image: '/src/assets/images/about_studio_drafting_1798456739995.jpg',
+    caption: 'Rim Bdr Kawar — outdoor portrait styled in black and white.',
+    image: '/assets/aistudio/file_000000007d7c92a79aa85b0aaece036e_258f5caf.png',
+    objectPosition: 'object-[50%_15%]',
   },
   {
     id: 'gal-3',
     plate: '03',
-    title: 'Cable-Stayed Bridge',
-    category: 'Architecture Reference',
-    medium: 'Reference Photo · Monochrome',
-    year: '2026',
-    caption: 'Clean structural bridge geometry used as visual inspiration for civil engineering study.',
-    image: '/src/assets/images/project_cantilever_bridge_1798456739646.jpg',
-  },
-  {
-    id: 'gal-4',
-    plate: '04',
     title: 'Minimal Concrete Villa',
     category: 'Architecture Reference',
     medium: 'Reference Photo · Monochrome',
@@ -310,15 +381,24 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     image: '/src/assets/images/project_courtyard_residence_1798456740149.jpg',
   },
   {
+    id: 'gal-4',
+    plate: '04',
+    title: 'Drafting Table Inspiration',
+    category: 'Reference Study',
+    medium: 'Reference Photo · Monochrome',
+    year: '2026',
+    caption: 'Classic engineering desk tools, rolled plans, and concrete block study for visual inspiration.',
+    image: '/src/assets/images/about_studio_drafting_1798456739995.jpg',
+  },
+  {
     id: 'gal-5',
     plate: '05',
-    title: 'Steel Truss Interior',
+    title: 'Cable-Stayed Bridge',
     category: 'Architecture Reference',
     medium: 'Reference Photo · Monochrome',
-    year: '2025',
-    caption: 'Exposed roof framing and rhythmic skylight structure for learning inspiration.',
-    image: '/src/assets/images/project_structural_pavilion_1798456742321.jpg',
-    cropBorder: true,
+    year: '2026',
+    caption: 'Clean structural bridge geometry used as visual inspiration for civil engineering study.',
+    image: '/src/assets/images/project_cantilever_bridge_1798456739646.jpg',
   },
   {
     id: 'gal-6',

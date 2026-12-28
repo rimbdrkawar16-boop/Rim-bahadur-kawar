@@ -22,6 +22,11 @@
   body {
     overflow-x: clip;
   }
+
+  :focus-visible {
+    outline: 1.5px solid currentColor;
+    outline-offset: 2px;
+  }
 }
 
 /* Subtle architectural grid canvas background */
@@ -34,9 +39,124 @@
 
 .dark .arch-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.038) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.038) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.036) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.036) 1px, transparent 1px);
   background-size: 64px 64px;
+}
+
+/* Hero entrance & subtle ambient animations */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroImageSettle {
+  from {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes heroLineDraw {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes heroArrowFloat {
+  0%, 100% {
+    transform: translate3d(0, -3px, 0);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+.hero-enter {
+  animation: heroFadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-enter-delay-1 {
+  animation-delay: 0.1s;
+}
+
+.hero-enter-delay-2 {
+  animation-delay: 0.22s;
+}
+
+.hero-enter-delay-3 {
+  animation-delay: 0.34s;
+}
+
+.hero-image-settle {
+  animation: heroImageSettle 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-line-draw {
+  transform-origin: left center;
+  animation: heroLineDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+}
+
+.hero-arrow-float {
+  animation: heroArrowFloat 2.8s ease-in-out infinite;
+}
+
+/* Minimal monochrome range slider for editable skill levels */
+.skill-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  background: rgba(10, 10, 10, 0.18);
+  outline: none;
+}
+
+.dark .skill-slider {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.skill-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #0a0a0a;
+  border: 2px solid #fafafa;
+  cursor: pointer;
+}
+
+.dark .skill-slider::-webkit-slider-thumb {
+  background: #f5f5f5;
+  border: 2px solid #080808;
+}
+
+.skill-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #0a0a0a;
+  border: 2px solid #fafafa;
+  cursor: pointer;
+}
+
+.dark .skill-slider::-moz-range-thumb {
+  background: #f5f5f5;
+  border: 2px solid #080808;
 }
 
 /* Typing cursor blink */
@@ -68,8 +188,14 @@
 /* Reduced motion compliance */
 @media (prefers-reduced-motion: reduce) {
   .typing-cursor,
-  .marquee-track {
+  .marquee-track,
+  .hero-enter,
+  .hero-image-settle,
+  .hero-line-draw,
+  .hero-arrow-float {
     animation: none;
+    opacity: 1;
+    transform: none;
   }
   html {
     scroll-behavior: auto;
